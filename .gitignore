@@ -1,0 +1,37 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# Editors
+*.swp
+*.swo
+*.swn
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Node (in case someone adds a test runner)
+node_modules/
+package-lock.json
+yarn.lock
+
+# Test output
+tests/results/
+coverage/
+.nyc_output/
+
+# Temporary files
+*.tmp
+*.bak
+*.log

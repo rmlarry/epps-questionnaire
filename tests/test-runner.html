@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPPS Questionnaire — Test Suite</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>if(typeof XLSX==='undefined')document.write('<scr'+'ipt src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/scr'+'ipt>');</script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, monospace;
+    background: #1a1a2e;
+    color: #e0e0e0;
+    padding: 24px;
+    line-height: 1.6;
+  }
+  h1 {
+    font-size: 1.3rem;
+    margin-bottom: 16px;
+    color: #c9a84c;
+  }
+  .summary {
+    padding: 12px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    font-size: 0.95rem;
+  }
+  .summary.pass { background: #1a3a2a; color: #4caf50; border: 1px solid #2d8659; }
+  .summary.fail { background: #3a1a1a; color: #f44336; border: 1px solid #c0392b; }
+  .test {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    border-left: 3px solid transparent;
+    margin-bottom: 2px;
+  }
+  .test.pass { border-left-color: #4caf50; color: #81c784; }
+  .test.fail { border-left-color: #f44336; color: #e57373; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>EPPS Questionnaire — Test Suite</h1>
+<div id="test-results"></div>
+<script src="tests.js"></script>
+</body>
+</html>

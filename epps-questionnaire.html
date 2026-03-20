@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edwards Personal Preference Schedule | Essex by Keystone Partners</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>if(typeof XLSX==='undefined')document.write('<scr'+'ipt src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/scr'+'ipt>');</script>
+<style>
+  :root {
+    --kp-navy: #1a2744;
+    --kp-blue: #2a4a7f;
+    --kp-accent: #4a90d9;
+    --kp-gold: #c9a84c;
+    --kp-light: #f7f8fa;
+    --kp-green: #2d8659;
+    --kp-green-light: #e8f5ee;
+    --kp-red: #c0392b;
+    --kp-gray: #6b7280;
+    --kp-border: #e2e5ea;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--kp-light);
+    color: #333;
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header / Branding */
+  .brand-header {
+    background: var(--kp-navy);
+    color: white;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .brand-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .brand-name span {
+    color: var(--kp-gold);
+    font-weight: 400;
+  }
+  .brand-link {
+    color: var(--kp-gold);
+    text-decoration: none;
+    font-size: 0.8rem;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+  .brand-link:hover { opacity: 1; }
+
+  /* Screens */
+  .screen { display: none; flex: 1; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* Welcome Screen */
+  .welcome {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .welcome-card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    max-width: 640px;
+    width: 100%;
+    padding: 48px 40px;
+  }
+  .welcome-card h1 {
+    font-size: 1.6rem;
+    color: var(--kp-navy);
+    margin-bottom: 8px;
+  }
+  .welcome-card .subtitle {
+    color: var(--kp-gray);
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+  }
+  .welcome-card h2 {
+    font-size: 1.05rem;
+    color: var(--kp-navy);
+    margin-bottom: 12px;
+  }
+  .welcome-card p {
+    font-size: 0.92rem;
+    color: #555;
+    margin-bottom: 12px;
+  }
+  .welcome-card .copyright {
+    font-size: 0.78rem;
+    color: #999;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--kp-border);
+    line-height: 1.5;
+  }
+  .name-fields {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .name-fields input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--kp-border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .name-fields input:focus { border-color: var(--kp-accent); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--kp-blue); color: white; }
+  .btn-primary:hover { background: var(--kp-navy); }
+  .btn-success { background: var(--kp-green); color: white; }
+  .btn-success:hover { background: #24704a; }
+  .btn-success:disabled { background: #aaa; cursor: not-allowed; }
+  .btn-outline {
+    background: transparent;
+    color: var(--kp-blue);
+    border: 1.5px solid var(--kp-blue);
+  }
+  .btn-outline:hover { background: rgba(42,74,127,0.06); }
+  .btn-danger {
+    background: transparent;
+    color: var(--kp-red);
+    border: 1.5px solid var(--kp-red);
+  }
+  .btn-danger:hover { background: rgba(192,57,43,0.06); }
+
+  /* Quiz Screen */
+  .quiz-bar {
+    background: white;
+    border-bottom: 1px solid var(--kp-border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .quiz-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 200px;
+  }
+  .progress-track {
+    flex: 1;
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--kp-green);
+    border-radius: 4px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-label {
+    font-size: 0.85rem;
+    color: var(--kp-gray);
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .quiz-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .quiz-actions .btn {
+    padding: 8px 14px;
+    font-size: 0.82rem;
+  }
+
+  /* Question Card */
+  .quiz-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .question-card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    max-width: 680px;
+    width: 100%;
+    padding: 40px;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+  .q-number {
+    font-size: 0.85rem;
+    color: var(--kp-gray);
+    font-weight: 600;
+  }
+  .q-nav {
+    display: flex;
+    gap: 6px;
+  }
+  .q-nav button {
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid var(--kp-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--kp-gray);
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .q-nav button:hover { border-color: var(--kp-accent); color: var(--kp-accent); }
+  .q-nav button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .choice {
+    border: 2px solid var(--kp-border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .choice:hover { border-color: var(--kp-accent); background: #f0f5ff; }
+  .choice.selected { border-color: var(--kp-green); background: var(--kp-green-light); }
+  .choice-key {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #eef1f5;
+    color: var(--kp-navy);
+    font-weight: 700;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .choice.selected .choice-key { background: var(--kp-green); color: white; }
+  .choice-text {
+    font-size: 1.02rem;
+    padding-top: 4px;
+    line-height: 1.5;
+  }
+  .keyboard-hint {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 0.78rem;
+    color: #bbb;
+  }
+  .keyboard-hint kbd {
+    display: inline-block;
+    padding: 2px 7px;
+    background: #f0f0f0;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.78rem;
+  }
+
+  /* Review Screen */
+  .review-body {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+  }
+  .review-container {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .review-header h2 { color: var(--kp-navy); font-size: 1.3rem; }
+  .review-stats {
+    display: flex;
+    gap: 16px;
+    font-size: 0.85rem;
+    color: var(--kp-gray);
+  }
+  .review-stats .complete { color: var(--kp-green); font-weight: 600; }
+  .review-stats .incomplete { color: var(--kp-red); font-weight: 600; }
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+    gap: 6px;
+    margin-bottom: 32px;
+  }
+  .review-cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    flex-direction: column;
+    line-height: 1.2;
+    border: 1.5px solid transparent;
+  }
+  .review-cell:hover { transform: scale(1.08); }
+  .review-cell.answered {
+    background: var(--kp-green-light);
+    color: var(--kp-green);
+    border-color: rgba(45,134,89,0.2);
+  }
+  .review-cell.unanswered {
+    background: #fef2f2;
+    color: var(--kp-red);
+    border-color: rgba(192,57,43,0.2);
+  }
+  .review-cell .cell-q { font-size: 0.7rem; color: #999; }
+  .review-cell.answered .cell-q { color: rgba(45,134,89,0.6); }
+  .review-cell.unanswered .cell-q { color: rgba(192,57,43,0.5); }
+  .review-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 20px 0;
+  }
+
+  /* Footer */
+  .footer {
+    background: var(--kp-navy);
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    padding: 12px 24px;
+    font-size: 0.72rem;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<!-- Brand Header -->
+<div class="brand-header">
+  <div class="brand-name">Essex <span>by Keystone Partners</span></div>
+  <a class="brand-link" href="https://www.keystonepartners.com/" target="_blank" rel="noopener">keystonepartners.com</a>
+</div>
+
+<!-- Screen 1: Welcome -->
+<div class="screen active" id="screenWelcome">
+  <div class="welcome">
+    <div class="welcome-card">
+      <h1>Edwards Personal Preference Schedule</h1>
+      <p class="subtitle">Allen L. Edwards, University of Washington</p>
+
+      <h2>Directions</h2>
+      <p>This schedule consists of a number of pairs of statements about things that you may or may not like, and about ways in which you may or may not feel.</p>
+      <p>For each pair, select the statement (A or B) that is <strong>more characteristic</strong> of what you like or how you feel at the present time.</p>
+      <p>If both statements describe how you feel, choose the one which you think is <em>more</em> characteristic. If neither statement accurately describes how you feel, choose the one which you consider to be <em>less inaccurate</em>.</p>
+      <p>This is not a test. There are no right or wrong answers. Your choices should be a description of your own personal likes and feelings. Make a choice for every pair of statements.</p>
+      <p style="margin-top:16px;"><strong>There are 225 questions. You can close this page and return later &mdash; your progress will be saved automatically.</strong></p>
+
+      <div style="margin-top:24px;">
+        <label style="display:block; font-size:0.85rem; font-weight:600; color:var(--kp-navy); margin-bottom:8px;">Your Name (optional, included in the exported file)</label>
+        <div class="name-fields">
+          <input type="text" id="firstName" placeholder="First name">
+          <input type="text" id="lastName" placeholder="Last name">
+        </div>
+        <button class="btn btn-primary" onclick="startQuiz()" style="width:100%;">Begin Assessment</button>
+      </div>
+
+      <div class="copyright">
+        Edwards Personal Preference Schedule. Copyright &copy; 1953 by The Psychological Corporation. Copyright renewed. All rights reserved.
+        Published by The Psychological Corporation. Designed by Allen L. Edwards, University of Washington.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 2: Quiz -->
+<div class="screen" id="screenQuiz">
+  <div class="quiz-bar">
+    <div class="quiz-progress">
+      <span class="progress-label" id="progressLabel">0 / 225</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <div class="quiz-actions">
+      <button class="btn btn-outline" onclick="showReview()">Review All</button>
+      <button class="btn btn-danger" onclick="clearAll()">Start Over</button>
+    </div>
+  </div>
+  <div class="quiz-body">
+    <div class="question-card" id="questionCard">
+      <div class="q-header">
+        <span class="q-number" id="qNumber"></span>
+        <div class="q-nav">
+          <button onclick="prevQuestion()" id="btnPrev" title="Previous (Left arrow)">&larr;</button>
+          <button onclick="nextQuestion()" id="btnNext" title="Next (Right arrow)">&rarr;</button>
+        </div>
+      </div>
+      <div class="choice" id="choiceA" onclick="selectChoice('A')">
+        <div class="choice-key">A</div>
+        <div class="choice-text" id="textA"></div>
+      </div>
+      <div class="choice" id="choiceB" onclick="selectChoice('B')">
+        <div class="choice-key">B</div>
+        <div class="choice-text" id="textB"></div>
+      </div>
+      <div class="keyboard-hint">
+        Press <kbd>A</kbd> or <kbd>B</kbd> to answer &middot; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> to navigate
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Screen 3: Review -->
+<div class="screen" id="screenReview">
+  <div class="review-body">
+    <div class="review-container">
+      <div class="review-header">
+        <h2>Review Your Answers</h2>
+        <div class="review-stats">
+          <span class="complete" id="reviewComplete">0 answered</span>
+          <span class="incomplete" id="reviewIncomplete">0 remaining</span>
+        </div>
+      </div>
+      <div class="review-grid" id="reviewGrid"></div>
+      <div class="review-actions">
+        <button class="btn btn-outline" onclick="backToQuiz()">Back to Questions</button>
+        <button class="btn btn-success" id="btnExport" onclick="exportExcel()" disabled>Download Completed Answer Sheet (.xlsx)</button>
+        <button class="btn btn-danger" onclick="clearAll()">Start Over</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  Edwards Personal Preference Schedule &copy; 1953 The Psychological Corporation. Copyright renewed. All rights reserved.
+  Designed by Allen L. Edwards, University of Washington.
+</div>
+
+<script>
+// ─── Questions ──────────────────────────────────────────────────────
+const Q = [
+  [1,"I like to help my friends when they are in trouble.","I like to do my very best in whatever I undertake."],
+  [2,"I like to find out what great men and women have thought about various problems in which I am interested.","I would like to accomplish something of great significance."],
+  [3,"Any written work that I do I like to have precise, neat, and well organized.","I would like to be a recognized authority in some job, profession, or field of specialization."],
+  [4,"I like to tell amusing stories and jokes at parties.","I would like to write a great novel or play."],
+  [5,"I like to be able to come and go as I want to.","I like to be able to say that I have done a difficult job well."],
+  [6,"I like to solve puzzles and problems that other people have difficulty with.","I like to follow instructions and to do what is expected of me."],
+  [7,"I like to experience novelty and change daily.","I like to tell my superiors that they have done a good job on something, when I think they have."],
+  [8,"I like to plan and organize the details of any work that I have to undertake.","I like to follow instructions and to do what is expected of me."],
+  [9,"I like people to notice and to comment upon my appearance when I am out in public.","I like to read about the lives of great women and men."],
+  [10,"I like to avoid situations where I am expected to do things in a conventional way.","I like to read about the lives of great women and men."],
+  [11,"I would like to be a recognized authority in some job, profession, or field of specialization.","I like to have my work organized and planned."],
+  [12,"I like to find out what great women and men have thought about various problems in which I am interested.","If I have to take a trip, I like to have things planned in advance."],
+  [13,"I like to finish any job or task that I begin.","I like to keep my things neat and orderly on my desk or workspace."],
+  [14,"I like to tell other people about adventures and strange things that have happened to me.","I like to have my meals organized and a definite time set aside for eating."],
+  [15,"I like to be independent of others in deciding what I want to do.","I like to keep my things neat and orderly on my desk or workspace."],
+  [16,"I like to be able to do things better than other people.","I like to tell amusing stories and jokes at parties."],
+  [17,"I like to conform to custom and to avoid doing things that people I respect might consider unconventional.","I like to talk about my achievements."],
+  [18,"I like to have my life so arranged that it runs smoothly and without much change in my plans.","I like to tell other people about adventures and strange things that have happened to me."],
+  [19,"I like to read books and plays.","I like to be the center of attention in a group."],
+  [20,"I like to criticize people who are in a position of authority.","I like to use words which other people often do not know the meaning of."],
+  [21,"I like to accomplish tasks that others recognize as requiring skill and effort.","I like to be able to come and go as I want to."],
+  [22,"I like to praise someone I admire.","I like to feel free to do what I want to do."],
+  [23,"I like to keep my letters, bills, and other papers neatly arranged and filed according to some system.","I like to be independent of others in deciding what job I want to do."],
+  [24,"I like to ask questions which I know no one will be able to answer.","I like to criticize people who are in a position of authority."],
+  [25,"I get so angry that I feel like throwing and breaking things.","I like to avoid responsibilities and obligations."],
+  [26,"I like to be successful in things undertaken.","I like to form new friendships."],
+  [27,"I like to follow instructions and to do what is expected.","I like to have strong attachments with my friends."],
+  [28,"Any written work that I do I like to have precise, neat, and well organized.","I like to make as many friends as I can."],
+  [29,"I like to tell amusing stories and jokes at parties.","I like to write letters to my friends."],
+  [30,"I like to be able to come and go as I want to.","I like to share things with my friends."],
+  [31,"I like to solve puzzles and problems that other people have difficulty with.","I like to judge people by why they do something \u2014 not by what they actually do."],
+  [32,"I like to accept the leadership of people I admire.","I like to understand how my friends feel about various problems they have to face."],
+  [33,"I like to have my meals organized and a definite time set aside for eating.","I like to study and to analyze the behavior of others."],
+  [34,"I like to say things that are regarded as witty and clever by other people.","I like to put myself in someone else's place and to imagine how I would feel in the same situation."],
+  [35,"I like to feel free to do what I want to do.","I like to observe how another individual feels in a given situation."],
+  [36,"I like to accomplish tasks that others recognize as requiring skill and effort.","I like my friends to encourage me when I meet with failure."],
+  [37,"When planning something, I like to get suggestions from other people whose opinions I respect.","I like my friends to treat me kindly."],
+  [38,"I like to have my life so arranged that it runs smoothly and without much change in my plans.","I like my friends to feel sorry for me when I am sick."],
+  [39,"I like to be the center of attention in a group.","I like my friends to make a fuss over me when I am hurt or sick."],
+  [40,"I like to avoid situations where I am expected to do things in a conventional way.","I like my friends to sympathize with me and to cheer me up when I am depressed."],
+  [41,"I would like to write a great novel or play.","When serving on a committee, I like to be appointed or elected chairperson."],
+  [42,"When I am in a group, I like to accept the leadership of someone else in deciding what the group is going to do.","I like to supervise and to direct the actions of other people whenever I can."],
+  [43,"I like to keep my letters, bills, and other papers neatly arranged and filed according to some system.","I like to be one of the leaders in the organizations and groups to which I belong."],
+  [44,"I like to ask questions which I know no one will be able to answer.","I like to tell other people how to do their jobs."],
+  [45,"I like to avoid responsibilities and obligations.","I like to be called upon to settle arguments and disputes between others."],
+  [46,"I would like to be a recognized authority in some job, profession, or field of specialization.","I feel guilty whenever I have done something I know is wrong."],
+  [47,"I like to read about the lives of great women and men.","I feel that I should confess the things that I have done that I regard as wrong."],
+  [48,"I like to plan and organize the details of any work that I have to undertake.","When things go wrong for me, I feel that I am more to blame than anyone else."],
+  [49,"I like to use words which other people often do not know the meaning of.","I feel that I am inferior to others in most respects."],
+  [50,"I like to criticize people who are in a position of authority.","I feel timid in the presence of other people I regard as my superiors."],
+  [51,"I like to do my very best in whatever I undertake.","I like to help other people who are less fortunate than I am."],
+  [52,"I like to find out what great women and men have thought about various problems in which I am interested.","I like to be generous with my friends."],
+  [53,"I like to make a plan before starting in to do something difficult.","I like to do small favors for my friends."],
+  [54,"I like to tell other people about adventures and strange things that have happened to me.","I like my friends to confide in me and to tell me their troubles."],
+  [55,"I like to say what I think about things.","I like to forgive my friends who may sometimes hurt me."],
+  [56,"I like to be able to do things better than other people can.","I like to eat in new and strange restaurants."],
+  [57,"I like to conform to custom and to avoid doing things that people I respect might consider unconventional.","I like to participate in new fads and fashions."],
+  [58,"I like to have my work organized and planned before beginning it.","I like to travel and to see the country."],
+  [59,"I like people to notice and to comment upon my appearance when I am out in public.","I like to move about the country and to live in different places."],
+  [60,"I like to be independent of others in deciding what I want to do.","I like to do new and different things."],
+  [61,"I like to be able to say that I have done a difficult job well.","I like to work hard at any job I undertake."],
+  [62,"I like to tell my superiors that they have done a good job on something, when I think they have.","I like to complete a single job or task at a time before taking on others."],
+  [63,"If I have to take a trip, I like to have things planned in advance.","I like to keep working at a puzzle or problem until it is solved."],
+  [64,"I sometimes like to do things just to see what effect it will have on others.","I like to stick at a job or problem even when it may seem as if I am not getting anywhere with it."],
+  [65,"I like to do things that other people regard as unconventional.","I like to put in long hours of work without being distracted."],
+  [66,"I would like to accomplish something of great significance.","I really like to work with passionate people."],
+  [67,"I like to praise someone I admire.","I like to be regarded as physically attractive."],
+  [68,"I like to keep my things neat and orderly on my desk or workspace.","I like to be in love."],
+  [69,"I like to talk about my achievements.","I like to listen to or to tell jokes."],
+  [70,"I would like to do things in my own way and without regard to what others may think.","I like to read books and plays."],
+  [71,"I would like to write a great novel or play.","I like to attack points of view that are contrary to mine."],
+  [72,"When I am in a group, I like to accept the leadership of someone else in deciding what the group is going to do.","I feel like criticizing someone publicly if he or she deserves it."],
+  [73,"I like to have my life so arranged that it runs smoothly and without much change in my plans.","I get so angry that I feel like throwing and breaking things."],
+  [74,"I like to ask questions which I know no one will be able to answer.","I like to tell other people what I think of them."],
+  [75,"I like to avoid responsibilities and obligations.","I feel like making fun of people who do things that I regard as stupid."],
+  [76,"I like to be loyal to my friends.","I like to do my very best in whatever I undertake."],
+  [77,"I like to observe how another individual feels in a given situation.","I like to be able to say that I have done a difficult job well."],
+  [78,"I like my friends to encourage me when I meet with failure.","I like to be successful in things undertaken."],
+  [79,"I like to be one of the leaders in the organizations and groups to which I belong.","I like to be able to do things better than other people can."],
+  [80,"When things go wrong for me, I feel that I am more to blame than anyone else.","I like to solve puzzles and problems that other people have difficulty with."],
+  [81,"I like to do things for my friends.","When planning something, I like to get suggestions from other people whose opinions I respect."],
+  [82,"I like to put myself in someone else's place and to imagine how I would feel in the same situation.","I like to tell my superiors that they have done a good job on something, when I think they have."],
+  [83,"I like my friends to be sympathetic and understanding when I have problems.","I like to accept the leadership of people I admire."],
+  [84,"When serving on a committee, I like to be appointed or elected chairperson.","When I am in a group, I like to accept the leadership of someone else in deciding what the group is going to do."],
+  [85,"If I do something that is wrong, I feel that I should be punished for it.","I like to conform to custom and to avoid doing things that people I respect might consider unconventional."],
+  [86,"I like to share things with my friends.","I like to make a plan before starting in to do something difficult."],
+  [87,"I like to understand how my friends feel about various problems they have to face.","If I have to take a trip, I like to have things planned in advance."],
+  [88,"I like my friends to treat me kindly.","I like to have my work organized and planned before beginning it."],
+  [89,"I like to be regarded by others as a leader.","I like to keep my letters, bills, and other papers neatly arranged and filed according to some system."],
+  [90,"I feel that the pain and misery that I have suffered has done me more good than harm.","I like to have my life so arranged that it runs smoothly and without much change in my plans."],
+  [91,"I like to have strong attachments with my friends.","I like to say things that are regarded as witty and clever by other people."],
+  [92,"I like to think about the personalities of my friends and to try to figure out what makes them as they are.","I sometimes like to do things just to see what effect it will have on others."],
+  [93,"I like my friends to make a fuss over me when I am hurt or sick.","I like to talk about my achievements."],
+  [94,"I like to tell other people how to do their jobs.","I like to be the center of attention in a group."],
+  [95,"I feel timid in the presence of other people I regard as my superiors.","I like to use words which other people often do not know the meaning of."],
+  [96,"I like to do things with my friends rather than by myself.","I like to say what I think about things."],
+  [97,"I like to study and to analyze the behavior of others.","I like to do things that other people regard as unconventional."],
+  [98,"I like my friends to feel sorry for me when I am sick.","I like to avoid situations where I am expected to do things in a conventional way."],
+  [99,"I like to supervise and to direct the actions of other people whenever I can.","I like to do things in my own way without regard to what others may think."],
+  [100,"I feel that I am inferior to others in most respects.","I like to avoid responsibilities and obligations."],
+  [101,"I like to be successful in things undertaken.","I like to form new friendships."],
+  [102,"I like to analyze my own motives and feelings.","I like to make as many friends as I can."],
+  [103,"I like my friends to help me when I am in trouble.","I like to do things for my friends."],
+  [104,"I like to argue for my point of view when it is attacked by others.","I like to write letters to my friends."],
+  [105,"I feel guilty whenever I have done something I know is wrong.","I like to have strong attachments with my friends."],
+  [106,"I like to share things with my friends.","I like to analyze my own motives and feelings."],
+  [107,"I like to accept the leadership of people I admire.","I like to understand how my friends feel about various problems they have to face."],
+  [108,"I like my friends to do many small favors for me cheerfully.","I like to judge people by why they do something \u2014 not by what they actually do."],
+  [109,"When with a group of people, I like to make the decisions about what we are going to do.","I like to predict how my friends will act in various situations."],
+  [110,"I feel better when I give in and avoid a fight, than I would if I tried to have my own way.","I like to analyze the feelings and motives of others."],
+  [111,"I like to form new friendships.","I like my friends to help me when I am in trouble."],
+  [112,"I like to judge people by why they do something \u2014 not by what they actually do.","I like my friends to show a great deal of affection toward me."],
+  [113,"I like to have my life so arranged that it runs smoothly and without much change in my plans.","I like my friends to feel sorry for me when I am sick."],
+  [114,"I like to be called upon to settle arguments and disputes between others.","I like my friends to do many small favors for me cheerfully."],
+  [115,"I feel that I should confess the things that I have done that I regard as wrong.","I like my friends to sympathize with me and to cheer me up when I am depressed."],
+  [116,"I like to do things with my friends rather than by myself.","I like to argue for my point of view when it is attacked by others."],
+  [117,"I like to think about the personalities of my friends and figure out what makes them as they are.","I like to be able to persuade and influence others to do what I want to do."],
+  [118,"I like my friends to sympathize with me and to cheer me up when I am depressed.","When with a group of people, I like to make the decisions about what we are going to do."],
+  [119,"I like to ask questions which I know no one will be able to answer.","I like to tell other people how to do their jobs."],
+  [120,"I feel timid in the presence of other people I regard as my superiors.","I like to supervise and to direct the actions of other people whenever I can."],
+  [121,"I like to participate in groups in which the members have warm and friendly feelings toward one another.","I feel guilty whenever I have done something I know is wrong."],
+  [122,"I like to analyze the feelings and motives of others.","I feel depressed by my own inability to handle various situations."],
+  [123,"I like my friends to feel sorry for me when I am sick.","I feel better when I give in and avoid a fight, than I would if I tried to have my own way."],
+  [124,"I like to be able to persuade and influence others to do what I want.","I feel depressed by my own inability to handle various situations."],
+  [125,"I like to criticize people who are in a position of authority.","I feel timid in the presence of other people I regard as my superiors."],
+  [126,"I like to participate in groups in which the members have warm and friendly feelings toward one another.","I like to help my friends when they are in trouble."],
+  [127,"I like to analyze my own motives and feelings.","I like to sympathize with my friends when they are hurt or sick."],
+  [128,"I like my friends to help me when I am in trouble.","I like to treat other people with kindness and sympathy."],
+  [129,"I like to be one of the leaders in the organizations and groups to which I belong.","I like to sympathize with my friends when they are hurt or sick."],
+  [130,"I feel that the pain and misery that I have suffered has done me more good than harm.","I like to show a great deal of affection toward my friends."],
+  [131,"I like to do things with my friends rather than by myself.","I like to experiment and to try new things."],
+  [132,"I like to think about the personalities of my friends and try to figure out what makes them as they are.","I like to try new and different jobs rather than to continue doing the same old things."],
+  [133,"I like my friends to be sympathetic and understanding when I have problems.","I like to meet new people."],
+  [134,"I like to argue for my point of view when it is attacked by others.","I like to experience novelty and change in my daily routine."],
+  [135,"I feel better when I give in and avoid a fight, than I would if I tried to have my own way.","I like to move about the country and to live in different places."],
+  [136,"I like to do things for my friends.","When I have some assignment to do, I like to start in and keep working on it until it is completed."],
+  [137,"I like to analyze the feelings and motives of others.","I like to avoid being interrupted while at my work."],
+  [138,"I like my friends to do many small favors for me cheerfully.","I like to stay up late working in order to get a job done."],
+  [139,"I like to be regarded by others as a leader.","I like to put in long hours of work without being distracted."],
+  [140,"If I do something that is wrong, I feel that I should be punished for it.","I like to stick at a job or problem even when it may seem as if I am not getting anywhere with it."],
+  [141,"I like to be loyal to my friends.","I like to go out with attractive persons."],
+  [142,"I like to predict how my friends will act in various situations.","I like to participate in discussions."],
+  [143,"I like my friends to show a great deal of affection toward me.","I like to become excited."],
+  [144,"When with a group of people, I like to make the decisions about what we are going to do.","I like to engage in social activities."],
+  [145,"I feel depressed by my own inability to handle various situations.","I like to read books and plays."],
+  [146,"I like to write letters to my friends.","I like to read newspaper accounts of murders and other forms of violence."],
+  [147,"I like to predict how my friends will act in various situations.","I like to attack points of view that are contrary to me."],
+  [148,"I like my friends to make a fuss over me when I am hurt or sick.","I feel like blaming others when things go wrong for me."],
+  [149,"I like to tell other people how to do their jobs.","I feel like getting revenge when someone has insulted me."],
+  [150,"I feel that I am inferior to others in most respects.","I feel like telling other people off when I disagree with them."],
+  [151,"I like to help my friends when they are in trouble.","I like to do my very best in whatever I undertake."],
+  [152,"I like to travel and to see the country.","I like to accomplish tasks that others recognize as requiring skill and effort."],
+  [153,"I like to work hard at any job I undertake.","I would like to accomplish something of great significance."],
+  [154,"I like to go out with attractive persons.","I like to be successful in things undertaken."],
+  [155,"I like to read newspaper accounts of murders and other forms of violence.","I would like to write a great novel or play."],
+  [156,"I like to do small favors for my friends.","When planning something, I like to get suggestions from other people whose opinions I respect."],
+  [157,"I like to experience novelty and change in my daily routine.","I like to tell my superiors that they have done a good job on something, when I think they have."],
+  [158,"I like to stay up late working in order to get a job done.","I like to praise someone I admire."],
+  [159,"I like to become excited.","I like to accept the leadership of people I admire."],
+  [160,"I feel like getting revenge when someone has insulted me.","When I am in a group, I like to accept the leadership of someone else in deciding what the group is going to do."],
+  [161,"I like to be generous with my friends.","I like to make a plan before starting in to do something difficult."],
+  [162,"I like to meet new people.","Any written work that I do, I like to have precise, neat, and well organized."],
+  [163,"I like to finish any job or task that I begin.","I like to keep my things neat and orderly on my desk or workplace."],
+  [164,"I like to be regarded as physically attractive.","I like to plan and organize the details of any work that I have to undertake."],
+  [165,"I like to tell other people what I think of them.","I like to have my meals organized and a definite time set aside for eating."],
+  [166,"I like to show a great deal of affection toward my friends.","I like to say things that are regarded as witty and clever by other people."],
+  [167,"I like to try new and different jobs rather than to continue doing the same old things.","I sometimes like to do things just to see what effect it will have on others."],
+  [168,"I like to stick at a job or problem even when it may seem as if I am not getting anywhere with it.","I like people to notice and to comment upon my appearance when I am out in public."],
+  [169,"I like to read books and plays.","I like to be the center of attention in a group."],
+  [170,"I feel like blaming others when things go wrong for me.","I like to ask questions which I know no one will be able to answer."],
+  [171,"I like to sympathize with my friends when they are hurt or sick.","I like to say what I think about things."],
+  [172,"I like to eat in new and strange restaurants.","I like to do things that other people regard as unconventional."],
+  [173,"I like to complete a single job or task at a time before taking on others.","I like to feel free to do what I want to do."],
+  [174,"I like to participate in discussions.","I like to do things in my own way without regard to what others may think."],
+  [175,"I get so angry that I feel like throwing and breaking things.","I like to avoid responsibilities and obligations."],
+  [176,"I like to help my friends when they are in trouble.","I like to be loyal to my friends."],
+  [177,"I like to do new and different things.","I like to form new friendships."],
+  [178,"When I have some assignments to do, I like to start in and keep working on it until it is completed.","I like to participate in groups in which the members have warm and friendly feelings toward one another."],
+  [179,"I like to go out with attractive persons.","I like to make as many friends as I can."],
+  [180,"I like to attack points of view that are contrary to me.","I like to write letters to my friends."],
+  [181,"I like to be generous with my friends.","I like to observe how another individual feels in a given situation."],
+  [182,"I like to eat in new and strange restaurants.","I like to put myself in someone else's place and to imagine how I would feel in the same situation."],
+  [183,"I like to stay up late working in order to get a job done.","I like to understand how my friends feel about various problems they have to face."],
+  [184,"I like to become excited.","I like to study and to analyze the behavior of others."],
+  [185,"I feel like making fun of people who do things that I regard as stupid.","I like to predict how my friends will act in various situations."],
+  [186,"I like to forgive my friends who may sometimes hurt me.","I like my friends to encourage me when I meet with failure."],
+  [187,"I like to experiment and to try new things.","I like my friends to be sympathetic and understanding when I have problems."],
+  [188,"I like to keep working at a puzzle or problem until it is solved.","I like my friends to treat me kindly."],
+  [189,"I like to be regarded as physically attractive.","I like my friends to show a great deal of affection toward me."],
+  [190,"I feel like criticizing someone publicly if he or she deserves it.","I like my friends to make a fuss over me when I am hurt or sick."],
+  [191,"I like to show a great deal of affection toward my friends.","I like to be regarded by others as a leader."],
+  [192,"I like to try new and different jobs rather than to continue doing the same old things.","When serving on a committee, I like to be appointed or elected chairperson."],
+  [193,"I like to finish any job or task that I begin.","I like to be able to persuade and influence others to do what I want."],
+  [194,"I like to participate in discussions.","I like to be called upon to settle arguments and disputes between others."],
+  [195,"I get so angry that I feel like throwing and breaking things.","I like to tell other people how to do their jobs."],
+  [196,"I like to show a great deal of affection toward my friends.","When things go wrong for me, I feel that I am more to blame than anyone else."],
+  [197,"I like to move about the country and to live in different places.","If I do something that is wrong, I feel that I should be punished for it."],
+  [198,"I like to stick at a job or problem even when it may seem as if I am not getting anywhere with it.","I feel that the pain and misery that I have suffered has done me more good than harm."],
+  [199,"I like to read books and plays.","I feel that I should confess the things that I have done that I regard as wrong."],
+  [200,"I feel like blaming others when things go wrong for me.","I feel that I am inferior to others in most respects."],
+  [201,"I like to do my very best in whatever I undertake.","I like to help other people who are less fortunate than I am."],
+  [202,"I like to do new and different things.","I like to treat other people with kindness and sympathy."],
+  [203,"When I have some assignment to do, I like to start in and keep working on it until it is completed.","I like to help other people who are less fortunate than I am."],
+  [204,"I like to engage in social activities.","I like to forgive my friends who may sometimes hurt me."],
+  [205,"I like to attack points of view that are contrary to mine.","I like my friends to confide in me and to tell me their troubles."],
+  [206,"I like to treat other people with kindness and sympathy.","I like to travel and to see the country."],
+  [207,"I like to conform to custom and to avoid doing things that people I respect might consider unconventional.","I like to participate in new fads and fashions."],
+  [208,"I like to work hard at any job I undertake.","I like to experience novelty and change in my daily routine."],
+  [209,"I really like to work with passionate people.","I like to experiment and to try new things."],
+  [210,"I feel like telling other people off when I disagree with them.","I like to participate in new fads and fashions."],
+  [211,"I like to help other people who are less fortunate than I am.","I like to finish any job or task that I begin."],
+  [212,"I like to move about the country and to live in different places.","I like to put in long hours of work without being distracted."],
+  [213,"If I have to take a trip, I like to have things planned in advance.","I like to keep working at a puzzle or problem until it is solved."],
+  [214,"I like to be in love.","I like to complete a single job or task before taking on others."],
+  [215,"I like to tell other people what I think of them.","I like to avoid being interrupted while at my work."],
+  [216,"I like to do small favors for my friends.","I like to engage in social activities."],
+  [217,"I like to meet new people.","I really like to work with passionate people."],
+  [218,"I like to keep working at a puzzle or problem until it is solved.","I like to be in love with someone."],
+  [219,"I like to talk about my achievements.","I like to listen to or to tell jokes."],
+  [220,"I feel like making fun of people who do things that I regard as stupid.","I like to listen to or to tell jokes."],
+  [221,"I like my friends to confide in me and to tell me their troubles.","I like to read newspaper accounts of murders and other forms of violence."],
+  [222,"I like to participate in new fads and fashions.","I feel like criticizing someone publicly if he or she deserves it."],
+  [223,"I like to avoid being interrupted while at my work.","I feel like telling other people off when I disagree with them."],
+  [224,"I like to listen to or to tell jokes.","I feel like getting revenge when someone has insulted me."],
+  [225,"I like to avoid responsibilities and obligations.","I feel like making fun of people who do things that I regard as stupid."]
+];
+
+// ─── State ──────────────────────────────────────────────────────────
+const STORAGE_KEY = 'epps_answers_v2';
+const NAME_KEY = 'epps_name';
+let currentQ = 0; // 0-indexed into Q array
+
+function loadAnswers() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+  catch { return {}; }
+}
+
+function saveAnswer(num, val) {
+  const answers = loadAnswers();
+  answers[String(num)] = val;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+}
+
+function getAnsweredCount() {
+  return Object.keys(loadAnswers()).length;
+}
+
+// ─── Screen management ──────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startQuiz() {
+  const first = document.getElementById('firstName').value.trim();
+  const last = document.getElementById('lastName').value.trim();
+  if (first || last) {
+    localStorage.setItem(NAME_KEY, JSON.stringify({ first, last }));
+  }
+  // Resume from first unanswered
+  const answers = loadAnswers();
+  currentQ = 0;
+  for (let i = 0; i < Q.length; i++) {
+    if (!answers[String(Q[i][0])]) { currentQ = i; break; }
+  }
+  showScreen('screenQuiz');
+  renderQuestion();
+}
+
+// ─── Quiz logic ─────────────────────────────────────────────────────
+function renderQuestion() {
+  const [num, textA, textB] = Q[currentQ];
+  const answers = loadAnswers();
+  const current = answers[String(num)];
+
+  document.getElementById('qNumber').textContent = `Question ${num} of 225`;
+  document.getElementById('textA').textContent = textA;
+  document.getElementById('textB').textContent = textB;
+
+  const cA = document.getElementById('choiceA');
+  const cB = document.getElementById('choiceB');
+  cA.classList.toggle('selected', current === 'A');
+  cB.classList.toggle('selected', current === 'B');
+
+  document.getElementById('btnPrev').disabled = currentQ === 0;
+  // Don't disable next — allow navigation freely
+
+  updateProgressBar();
+
+  // Re-trigger animation
+  const card = document.getElementById('questionCard');
+  card.style.animation = 'none';
+  card.offsetHeight; // reflow
+  card.style.animation = '';
+}
+
+function updateProgressBar() {
+  const count = getAnsweredCount();
+  const pct = (count / 225 * 100).toFixed(1);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${count} / 225`;
+}
+
+function selectChoice(val) {
+  const num = Q[currentQ][0];
+  saveAnswer(num, val);
+  renderQuestion();
+  // Auto-advance after short delay
+  setTimeout(() => {
+    if (currentQ < Q.length - 1) {
+      currentQ++;
+      renderQuestion();
+    } else {
+      showReview();
+    }
+  }, 250);
+}
+
+function prevQuestion() {
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+}
+
+function nextQuestion() {
+  if (currentQ < Q.length - 1) { currentQ++; renderQuestion(); }
+}
+
+function clearAll() {
+  const count = getAnsweredCount();
+  const msg = count > 0
+    ? `You have ${count} of 225 answers saved. ALL answers and name data will be permanently deleted.\n\nAre you sure you want to start over? This cannot be undone.`
+    : 'Clear all data and start over?';
+  if (confirm(msg)) {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(NAME_KEY);
+    currentQ = 0;
+    document.getElementById('firstName').value = '';
+    document.getElementById('lastName').value = '';
+    showScreen('screenWelcome');
+  }
+}
+
+// ─── Review screen ──────────────────────────────────────────────────
+function showReview() {
+  showScreen('screenReview');
+  const answers = loadAnswers();
+  const grid = document.getElementById('reviewGrid');
+  grid.innerHTML = '';
+
+  let answered = 0;
+  Q.forEach(([num], idx) => {
+    const ans = answers[String(num)];
+    const cell = document.createElement('div');
+    cell.className = 'review-cell ' + (ans ? 'answered' : 'unanswered');
+    cell.innerHTML = `<span class="cell-q">${num}</span>${ans || '?'}`;
+    cell.title = ans ? `Question ${num}: ${ans}` : `Question ${num}: Not answered`;
+    cell.onclick = () => { currentQ = idx; showScreen('screenQuiz'); renderQuestion(); };
+    grid.appendChild(cell);
+    if (ans) answered++;
+  });
+
+  document.getElementById('reviewComplete').textContent = `${answered} answered`;
+  const remaining = 225 - answered;
+  document.getElementById('reviewIncomplete').textContent = remaining > 0 ? `${remaining} remaining` : 'All complete!';
+  document.getElementById('btnExport').disabled = answered === 0;
+}
+
+function backToQuiz() {
+  showScreen('screenQuiz');
+  renderQuestion();
+}
+
+// ─── Excel export (built from scratch) ──────────────────────────────
+function exportExcel() {
+  try {
+    if (typeof XLSX === 'undefined') {
+      alert('The Excel library (SheetJS) failed to load. Please ensure you have an internet connection and try reloading the page.');
+      return;
+    }
+
+    const answers = loadAnswers();
+    const count = getAnsweredCount();
+    if (count < 225) {
+      if (!confirm(`Only ${count} of 225 questions answered. Download anyway?`)) return;
+    }
+
+    // Build worksheet data as a 2D array (rows × cols)
+    // Max column index is 44 (AS=col 44), max row index is 27 (row 27)
+    const totalRows = 28;
+    const totalCols = 45;
+    const data = [];
+    for (let r = 0; r < totalRows; r++) {
+      data.push(new Array(totalCols).fill(''));
+    }
+
+    // Row 1 (index 0): Title
+    data[0][0] = 'Edwards Personal Preference Schedule - Answer Sheet';
+
+    // Row 2 (index 1): Field labels
+    data[1][0] = 'Last Name';
+    data[1][5] = 'First Name';
+    data[1][10] = 'MI';
+    data[1][19] = 'Sex';
+    data[1][25] = 'Age';
+    data[1][30] = 'Date';
+
+    // Row 3 (index 2): Name values
+    try {
+      const name = JSON.parse(localStorage.getItem(NAME_KEY) || '{}');
+      if (name.last) data[2][0] = name.last;
+      if (name.first) data[2][5] = name.first;
+    } catch {}
+
+    // Row 8 (index 7): Column headers for the grid
+    const qCols = [1, 4, 7, 10, 13, 16, 19, 22, 25, 28, 31, 34, 37, 40, 43];
+    data[7][0] = 'Instructions: A or B for each question';
+    for (const qc of qCols) {
+      data[7][qc] = 'Q#';
+      data[7][qc + 1] = 'Ans';
+    }
+
+    // Fill question numbers and answers into the grid
+    // Row bands (1-indexed): 9-13 (Q1-75), 16-20 (Q76-150), 23-27 (Q151-225)
+    const rowBands = [[9, 13], [16, 20], [23, 27]];
+    let qNum = 1;
+    for (const [rStart, rEnd] of rowBands) {
+      for (let r = rStart; r <= rEnd; r++) {
+        for (const qc of qCols) {
+          if (qNum > 225) break;
+          data[r - 1][qc] = qNum;
+          if (answers[String(qNum)]) {
+            data[r - 1][qc + 1] = answers[String(qNum)];
+          }
+          qNum++;
+        }
+      }
+    }
+
+    // Create workbook from the array
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+
+    // Generate and download
+    const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+
+    // Build filename from name if available
+    let filename = 'edwards-assessment-answer-sheet';
+    try {
+      const name = JSON.parse(localStorage.getItem(NAME_KEY) || '{}');
+      if (name.first || name.last) {
+        const parts = [name.first, name.last].filter(Boolean).join('-').toLowerCase().replace(/\s+/g, '-');
+        filename += '-' + parts;
+      }
+    } catch {}
+    a.download = filename + '.xlsx';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    alert('Error generating Excel file: ' + err.message);
+    console.error(err);
+  }
+}
+
+// ─── Keyboard shortcuts ─────────────────────────────────────────────
+document.addEventListener('keydown', (e) => {
+  // Only on quiz screen
+  if (!document.getElementById('screenQuiz').classList.contains('active')) return;
+  // Don't capture if typing in an input
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+  switch (e.key.toLowerCase()) {
+    case 'a': selectChoice('A'); break;
+    case 'b': selectChoice('B'); break;
+    case 'arrowleft': prevQuestion(); break;
+    case 'arrowright': nextQuestion(); break;
+  }
+});
+
+// ─── Restore name on load ───────────────────────────────────────────
+try {
+  const name = JSON.parse(localStorage.getItem(NAME_KEY) || '{}');
+  if (name.first) document.getElementById('firstName').value = name.first;
+  if (name.last) document.getElementById('lastName').value = name.last;
+} catch {}
+
+// If there are saved answers, auto-resume
+if (getAnsweredCount() > 0) {
+  document.querySelector('.welcome-card h1').insertAdjacentHTML('afterend',
+    '<p style="background:var(--kp-green-light);color:var(--kp-green);padding:10px 14px;border-radius:6px;font-size:0.88rem;font-weight:500;margin:12px 0;">You have ' + getAnsweredCount() + ' of 225 answers saved. Click Begin to resume where you left off.</p>'
+  );
+}
+</script>
+</body>
+</html>
